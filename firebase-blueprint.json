@@ -1,0 +1,222 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global corporate profile, homepage content, leadership info, contact settings, and map location for Ebenezer Investments.",
+      "type": "object",
+      "properties": {
+        "businessName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "headline": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "heroIntro": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "heroImageUrl": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "overviewTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "overviewSummary": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "impactHeadline": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "impactSummary": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "aboutIntro": { "type": "string", "minLength": 1, "maxLength": 2500 },
+        "vision": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "mission": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "values": { "type": "array", "description": "Up to 8 corporate values" },
+        "historySummary": { "type": "string", "minLength": 1, "maxLength": 2500 },
+        "directorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "directorTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "directorNote": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "officeAddress": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "contactEmail": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "contactPhone": { "type": "string", "minLength": 0, "maxLength": 60 },
+        "whatsappNumber": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "facebookUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "linkedinUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "instagramUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "mapLat": { "type": "number" },
+        "mapLng": { "type": "number" },
+        "mapZoom": { "type": "number" },
+        "mapLabel": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "businessName",
+        "headline",
+        "heroIntro",
+        "overviewTitle",
+        "overviewSummary",
+        "aboutIntro",
+        "vision",
+        "mission",
+        "values",
+        "historySummary",
+        "directorName",
+        "directorTitle",
+        "directorNote",
+        "officeAddress",
+        "mapLat",
+        "mapLng",
+        "mapZoom",
+        "mapLabel",
+        "updatedAt"
+      ]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "A business service offered by Ebenezer Investments.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[a-z0-9-]+$" },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 2500 },
+        "benefits": { "type": "array", "description": "Up to 8 key service benefits" },
+        "imageUrl": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "featured": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "slug",
+        "category",
+        "description",
+        "benefits",
+        "featured",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Projects and community initiatives led by Ebenezer Investments.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 3000 },
+        "projectDate": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "outcomes": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "imageUrl": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "category",
+        "description",
+        "projectDate",
+        "outcomes",
+        "location",
+        "featured",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Photographic gallery entry showcasing company operations and projects.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "caption": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "imageUrl", "createdAt"]
+    },
+    "NewsArticle": {
+      "title": "NewsArticle",
+      "description": "News announcement, training opportunity, or corporate update.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 6000 },
+        "publishedDate": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "imageUrl": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "category",
+        "summary",
+        "content",
+        "publishedDate",
+        "published",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Customer enquiry submitted through the Contact Us or Service Enquiry form.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160, "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$" },
+        "phone": { "type": "string", "minLength": 5, "maxLength": 40 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "serviceInterest": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["new", "in_progress", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "fullName",
+        "email",
+        "phone",
+        "subject",
+        "message",
+        "status",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator account with role-based access control.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["super_admin", "editor"] },
+        "addedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "displayName", "role", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Corporate site settings and editable page content."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Services catalogue managed in the admin dashboard."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Projects and community initiatives including sports skills development."
+    },
+    "/gallery/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Corporate gallery photography."
+    },
+    "/news/{articleId}": {
+      "schema": { "$ref": "#/entities/NewsArticle" },
+      "description": "News, updates, and training announcements."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Private customer enquiries containing PII, readable only by verified administrators."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Role-based administrator registry."
+    }
+  }
+}

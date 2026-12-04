@@ -1,0 +1,6 @@
+{
+  "name": "Ebenezer Investments",
+  "description": "Ebenezer Investments — Area 6, Lilongwe, Malawi. Enterprise specializing in screen printing, embroidery, skills development, entrepreneurship training, business support, and product supply.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,292 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'kevinmosesbinali@gmail.com';
+    }
+
+    function emailKey() {
+      return request.auth.token.email.lower().replace('[^a-z0-9]', '_');
+    }
+
+    function isAdminByUid() {
+      return exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role in ['super_admin', 'editor'];
+    }
+
+    function isAdminByEmail() {
+      return request.auth.token.email is string &&
+        exists(/databases/$(database)/documents/admins/$(emailKey())) &&
+        get(/databases/$(database)/documents/admins/$(emailKey())).data.role in ['super_admin', 'editor'];
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() || (isVerifiedUser() && (isAdminByUid() || isAdminByEmail()));
+    }
+
+    function isSuperAdminByUid() {
+      return exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'super_admin';
+    }
+
+    function isSuperAdminByEmail() {
+      return request.auth.token.email is string &&
+        exists(/databases/$(database)/documents/admins/$(emailKey())) &&
+        get(/databases/$(database)/documents/admins/$(emailKey())).data.role == 'super_admin';
+    }
+
+    function isSuperAdmin() {
+      return isBootstrapAdmin() || (isVerifiedUser() && (isSuperAdminByUid() || isSuperAdminByEmail()));
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidStringList(arr, maxCount, maxItemLen) {
+      return arr is list &&
+        arr.size() <= maxCount &&
+        (arr.size() == 0 || (arr[0] is string && arr[0].size() >= 1 && arr[0].size() <= maxItemLen));
+    }
+
+    // Entity Validators
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll([
+          'businessName', 'headline', 'heroIntro', 'overviewTitle', 'overviewSummary',
+          'aboutIntro', 'vision', 'mission', 'values', 'historySummary',
+          'directorName', 'directorTitle', 'directorNote', 'officeAddress',
+          'mapLat', 'mapLng', 'mapZoom', 'mapLabel', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'businessName', 'headline', 'heroIntro', 'heroImageUrl', 'overviewTitle',
+          'overviewSummary', 'impactHeadline', 'impactSummary', 'aboutIntro', 'vision',
+          'mission', 'values', 'historySummary', 'directorName', 'directorTitle',
+          'directorNote', 'officeAddress', 'contactEmail', 'contactPhone',
+          'whatsappNumber', 'facebookUrl', 'linkedinUrl', 'instagramUrl',
+          'mapLat', 'mapLng', 'mapZoom', 'mapLabel', 'updatedAt'
+        ]) &&
+        isValidString(data.businessName, 1, 120) &&
+        isValidString(data.headline, 1, 200) &&
+        isValidString(data.heroIntro, 1, 800) &&
+        (!('heroImageUrl' in data) || isValidString(data.heroImageUrl, 0, 1000)) &&
+        isValidString(data.overviewTitle, 1, 160) &&
+        isValidString(data.overviewSummary, 1, 2000) &&
+        (!('impactHeadline' in data) || isValidString(data.impactHeadline, 0, 160)) &&
+        (!('impactSummary' in data) || isValidString(data.impactSummary, 0, 1500)) &&
+        isValidString(data.aboutIntro, 1, 2500) &&
+        isValidString(data.vision, 1, 1000) &&
+        isValidString(data.mission, 1, 1000) &&
+        isValidStringList(data.values, 8, 120) &&
+        isValidString(data.historySummary, 1, 2500) &&
+        isValidString(data.directorName, 1, 120) &&
+        isValidString(data.directorTitle, 1, 120) &&
+        isValidString(data.directorNote, 1, 1000) &&
+        isValidString(data.officeAddress, 1, 240) &&
+        (!('contactEmail' in data) || isValidString(data.contactEmail, 0, 160)) &&
+        (!('contactPhone' in data) || isValidString(data.contactPhone, 0, 60)) &&
+        (!('whatsappNumber' in data) || isValidString(data.whatsappNumber, 0, 40)) &&
+        (!('facebookUrl' in data) || isValidString(data.facebookUrl, 0, 300)) &&
+        (!('linkedinUrl' in data) || isValidString(data.linkedinUrl, 0, 300)) &&
+        (!('instagramUrl' in data) || isValidString(data.instagramUrl, 0, 300)) &&
+        (data.mapLat is number && data.mapLat >= -90 && data.mapLat <= 90) &&
+        (data.mapLng is number && data.mapLng >= -180 && data.mapLng <= 180) &&
+        (data.mapZoom is number && data.mapZoom >= 1 && data.mapZoom <= 21) &&
+        isValidString(data.mapLabel, 1, 160) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidService(data) {
+      return data.keys().hasAll([
+          'title', 'slug', 'category', 'description', 'benefits',
+          'featured', 'sortOrder', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'slug', 'category', 'description', 'benefits',
+          'imageUrl', 'featured', 'sortOrder', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidString(data.title, 1, 120) &&
+        isValidString(data.slug, 1, 120) &&
+        data.slug.matches('^[a-z0-9-]+$') &&
+        isValidString(data.category, 1, 80) &&
+        isValidString(data.description, 1, 2500) &&
+        isValidStringList(data.benefits, 8, 220) &&
+        (!('imageUrl' in data) || isValidString(data.imageUrl, 0, 1000)) &&
+        data.featured is bool &&
+        data.sortOrder is number &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'description', 'projectDate',
+          'outcomes', 'location', 'featured', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'category', 'description', 'projectDate',
+          'outcomes', 'location', 'imageUrl', 'featured', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidString(data.title, 1, 140) &&
+        isValidString(data.category, 1, 80) &&
+        isValidString(data.description, 1, 3000) &&
+        isValidString(data.projectDate, 1, 40) &&
+        isValidString(data.outcomes, 1, 1500) &&
+        isValidString(data.location, 1, 140) &&
+        (!('imageUrl' in data) || isValidString(data.imageUrl, 0, 1000)) &&
+        data.featured is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll(['title', 'category', 'imageUrl', 'createdAt']) &&
+        data.keys().hasOnly(['title', 'category', 'caption', 'imageUrl', 'createdAt']) &&
+        isValidString(data.title, 1, 140) &&
+        isValidString(data.category, 1, 80) &&
+        (!('caption' in data) || isValidString(data.caption, 0, 500)) &&
+        isValidString(data.imageUrl, 1, 1000) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidNewsArticle(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'summary', 'content',
+          'publishedDate', 'published', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'category', 'summary', 'content',
+          'publishedDate', 'imageUrl', 'published', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidString(data.title, 1, 160) &&
+        isValidString(data.category, 1, 80) &&
+        isValidString(data.summary, 1, 500) &&
+        isValidString(data.content, 1, 6000) &&
+        isValidString(data.publishedDate, 1, 40) &&
+        (!('imageUrl' in data) || isValidString(data.imageUrl, 0, 1000)) &&
+        data.published is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEnquiry(data) {
+      return data.keys().hasAll([
+          'fullName', 'email', 'phone', 'subject', 'message', 'status', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'fullName', 'email', 'phone', 'subject', 'serviceInterest', 'message', 'status', 'createdAt'
+        ]) &&
+        isValidString(data.fullName, 2, 120) &&
+        isValidString(data.email, 3, 160) &&
+        data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+        isValidString(data.phone, 5, 40) &&
+        isValidString(data.subject, 2, 160) &&
+        (!('serviceInterest' in data) || isValidString(data.serviceInterest, 0, 120)) &&
+        isValidString(data.message, 10, 3000) &&
+        data.status in ['new', 'in_progress', 'resolved'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'displayName', 'role', 'addedBy', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'displayName', 'role', 'addedBy', 'createdAt']) &&
+        isValidString(data.email, 3, 160) &&
+        data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+        isValidString(data.displayName, 1, 120) &&
+        data.role in ['super_admin', 'editor'] &&
+        isValidString(data.addedBy, 1, 128) &&
+        data.createdAt is timestamp;
+    }
+
+    // 1. Site Settings
+    match /siteSettings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(settingId) && isValidSiteSettings(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(settingId) && isValidSiteSettings(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // 2. Services
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(serviceId) && isValidService(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(serviceId) && isValidService(incoming()) && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(serviceId);
+    }
+
+    // 3. Projects & Community Initiatives
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(projectId) && isValidProject(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(projectId) && isValidProject(incoming()) && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(projectId);
+    }
+
+    // 4. Gallery
+    match /gallery/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(itemId) && isValidGalleryItem(incoming()) && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(itemId) && isValidGalleryItem(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    // 5. News & Updates
+    match /news/{articleId} {
+      allow get: if isValidId(articleId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isAdmin() && isValidId(articleId) && isValidNewsArticle(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(articleId) && isValidNewsArticle(incoming()) && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(articleId);
+    }
+
+    // 6. Customer Enquiries (Strict PII Isolation)
+    match /enquiries/{enquiryId} {
+      allow get: if isAdmin() && isValidId(enquiryId);
+      allow list: if isAdmin();
+      allow create: if isValidId(enquiryId) && isValidEnquiry(incoming()) && incoming().status == 'new' && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(enquiryId) && isValidEnquiry(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isAdmin() && isValidId(enquiryId);
+    }
+
+    // 7. Role-Based Admin Registry
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isAdmin() || (isVerifiedUser() && (request.auth.uid == adminId || emailKey() == adminId)));
+      allow list: if isAdmin();
+      allow create: if isSuperAdmin() && isValidId(adminId) && isValidAdminUser(incoming()) && incoming().createdAt == request.time;
+      allow update: if isSuperAdmin() && isValidId(adminId) && isValidAdminUser(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isSuperAdmin() && isValidId(adminId) && adminId != request.auth.uid && adminId != emailKey();
+    }
+  }
+}
